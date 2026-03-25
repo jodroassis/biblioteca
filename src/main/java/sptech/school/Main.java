@@ -37,6 +37,7 @@ public class Main {
 
         // ETAPA 5
         Biblioteca biblioteca = new Biblioteca();
+        biblioteca.carregarAcervo();
 
         while(true) {
             System.out.println("""
@@ -111,6 +112,7 @@ public class Main {
                     case 9 ->
                         biblioteca.relatorio();
                     case 0 -> {
+                        biblioteca.salvarAcervo();
                         System.out.println("Saindo...");
                         return;
                     }

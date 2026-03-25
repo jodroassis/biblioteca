@@ -4,6 +4,7 @@ import sptech.school.exception.LivroException;
 import sptech.school.model.Livro;
 import sptech.school.model.StatusLivro;
 
+import java.io.*;
 import java.util.*;
 
 public class Biblioteca {
@@ -132,5 +133,52 @@ public class Biblioteca {
         }
 
         return buscarPorIsbn(isbnMaisEmprestado);
+    }
+
+    public void salvarAcervo() {
+        try {
+            BufferedWriter writer = new BufferedWriter(new FileWriter("acervo.txt"));
+            for (Livro livro : acervo.values()) {
+                writer.write(
+                            livro.getIsbn() + ";" +
+                                livro.getTitulo() + ";" +
+                                livro.getAutor() + ";" +
+                                livro.getAno() + ";" +
+                                livro.getStatus()
+                );
+                writer.newLine();
+            }
+            writer.close();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+
+    }
+
+    public void carregarAcervo() {
+        BufferedReader reader = null;
+        try {
+            reader = new BufferedReader(new FileReader("acervo.txt"));
+            String linha;
+            while ((linha = reader.readLine()) != null) {
+                String[] partes = linha.split(";");
+
+                String isbn = partes[0];
+                String titulo = partes[1];
+                String autor = partes[2];
+                int ano = Integer.parseInt(partes[3]);
+                StatusLivro status = StatusLivro.valueOf(partes[4]);
+
+                Livro livro = new Livro(isbn, titulo, autor, ano);
+                livro.setStatus(status);
+                acervo.put(isbn, livro);
+            }
+            reader.close();
+        } catch (FileNotFoundException e) {
+            System.out.println("Nenhum acervo salvo encontrado. Iniciando vazio.");
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+
     }
 }
